@@ -31,14 +31,15 @@ namespace USMTGui
             if (Environment.Is64BitOperatingSystem) { architecture = "amd64"; }
             else { architecture = "x86"; }
 
-            loadXml();
 
         }
         private async void button_Click(object sender, RoutedEventArgs e)
         {
-            CopyUSMTDir();
-            await Task.Run(() => { GenerateXmlFile(@".\USMT\amd64", @".\USMT\files_amd64.xml"); });
-            await Task.Run(() => { GenerateXmlFile(@".\USMT\x86", @".\USMT\files_x86.xml"); });
+            //CopyUSMTDir();
+            //await Task.Run(() => { GenerateXmlFile(@".\USMT\amd64", @".\USMT\files_amd64.xml"); });
+            //await Task.Run(() => { GenerateXmlFile(@".\USMT\x86", @".\USMT\files_x86.xml"); });
+
+            await Task.Run(() => { CheckUSMTFiles(); });
 
         }
         /// <summary>
@@ -87,24 +88,26 @@ namespace USMTGui
         private bool CheckUSMTFiles()
         {
             bool result = false;
-            if (Directory.Exists(@".\USMT\" + architecture))
+            if (File.Exists(@".\USMT\" + "files_" + architecture + ".xml"))
             {
-                if(File.Exists(@".\USMT\" + "files_" + architecture + ".xml"))
+                XmlDocument doc = new XmlDocument();
+                doc.Load(@".\USMT\" + "files_" + architecture + ".xml");
+                XmlNodeList file = doc.GetElementsByTagName("File");
+                foreach (XmlNode fileNode in file)
                 {
-                    string[] files = Directory.GetFiles(@".\USMT\" + architecture, "*.*", SearchOption.AllDirectories);
-                    if (files.Length > 0)
+                    string fileName = fileNode.InnerXml;
+                    if(!String.IsNullOrEmpty(fileName))
                     {
-
+                        if(!File.Exists(fileName))
+                        {
+                            MessageBox.Show(String.Format("'{0}' not found.", fileName));
+                        }
                     }
                 }
-                else
-                {
-                    Console.WriteLine("xml file not exist.");
-                }               
             }
             else
             {
-                
+                Console.WriteLine("xml file not found.");
             }
             return result;
         }
@@ -139,10 +142,11 @@ namespace USMTGui
             doc.Load(@".\USMT\" + "files_" + architecture + ".xml");
 
             XmlNodeList files = doc.GetElementsByTagName("File");
-            for (int i = 0; i < files.Count; i++)
+            foreach (XmlNode fileNode in files)
             {
-                MessageBox.Show(files[i]?.InnerXml);
+                MessageBox.Show(fileNode.InnerXml);
             }
+            
         }
         
     }
