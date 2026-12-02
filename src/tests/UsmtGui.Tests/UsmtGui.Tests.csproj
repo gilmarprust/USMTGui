@@ -13,8 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\UsmtGui.Application\UsmtGui.Application.csproj" />
-    <ProjectReference Include="..\..\src\UsmtGui.Infrastructure\UsmtGui.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\UsmtGui.Application\UsmtGui.Application.csproj" />
+    <ProjectReference Include="..\..\UsmtGui.Infrastructure\UsmtGui.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -26,7 +26,7 @@ USMT\
 │  └─ CMTrace.exe         ← opcional
 ├─ STORE\<computador>\    ← stores do ScanState (criado no uso)
 ├─ Logs\<computador>\     ← logs (criado no uso)
-└─ UsmtGui-src\           ← código-fonte
+└─ src\                   ← código-fonte (solution, projetos e testes)
 ```
 
 Os binários da Microsoft (**runtime do .NET, USMT e CMTrace**) não estão no repositório. Eles são baixados das
@@ -105,12 +105,12 @@ Requisitos: **.NET SDK 10** (Windows, ou Linux/macOS com `EnableWindowsTargeting
 `Directory.Build.props`).
 
 ```powershell
-cd UsmtGui-src
+cd src
 dotnet test tests\UsmtGui.Tests
 .\publish.ps1          # UsmtGui.exe na raiz portable; UsmtGui.App.exe e UsmtGui.Setup.exe em runtime\
 ```
 
-Projetos em `UsmtGui-src\src`:
+Projetos em `src`:
 
 | Projeto | Papel |
 |---|---|

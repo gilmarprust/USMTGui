@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="UsmtGui.Application/UsmtGui.Application.csproj" />
+    <Project Path="UsmtGui.Domain/UsmtGui.Domain.csproj" />
+    <Project Path="UsmtGui.Infrastructure/UsmtGui.Infrastructure.csproj" />
+    <Project Path="UsmtGui.Launcher/UsmtGui.Launcher.csproj" />
+    <Project Path="UsmtGui.Setup/UsmtGui.Setup.csproj" />
+    <Project Path="UsmtGui.Wpf/UsmtGui.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UsmtGui.Tests/UsmtGui.Tests.csproj" />
+  </Folder>
+</Solution>
