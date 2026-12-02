@@ -130,11 +130,7 @@ Projetos em `src`:
 - `MigUncondExclude.xml`: exclusões incondicionais. As exclusões da raiz do C: são geradas na hora, pela tela do ScanState.
 - `MigDocs.xml` e `MigUser.xml` não podem ser usados juntos (a UI bloqueia).
 
-## Licença
-
-O código deste repositório está sob a licença MIT (veja [LICENSE](LICENSE)).
-
-### Componentes da Microsoft
+## Licença dos componentes da Microsoft
 
 O USMT, o .NET e o CMTrace são da Microsoft e seguem as licenças deles. Por isso não são redistribuídos aqui:
 cada técnico baixa da fonte oficial pelo assistente.
