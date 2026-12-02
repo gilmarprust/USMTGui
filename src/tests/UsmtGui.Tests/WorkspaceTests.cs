@@ -180,6 +180,33 @@ public sealed class WorkspaceTests : IDisposable
         File.WriteAllBytes(path, new byte[bytes]);
     }
 
+    [Fact]
+    public void Creates_missing_workspace_folders_on_startup()
+    {
+        var env = new FakeEnvironment(_root);
+        Directory.CreateDirectory(env.Paths.LogsDirectory); // já existe: não pode falhar
+
+        var failures = WorkspaceFolders.Ensure(env.Paths, new PhysicalFileSystem());
+
+        Assert.Empty(failures);
+        Assert.True(Directory.Exists(env.Paths.StoreRootDirectory));
+        Assert.True(Directory.Exists(env.Paths.LogsDirectory));
+        Assert.True(Directory.Exists(env.Paths.ConfigDirectory));
+        Assert.False(Directory.Exists(env.Paths.BinariesDirectory));
+    }
+
+    [Fact]
+    public void Reports_folders_it_cannot_create_instead_of_throwing()
+    {
+        var env = new FakeEnvironment(_root);
+        File.WriteAllText(Path.Combine(_root, "STORE"), "arquivo no lugar da pasta");
+
+        var failures = WorkspaceFolders.Ensure(env.Paths, new PhysicalFileSystem());
+
+        Assert.Contains(failures, f => f.StartsWith(env.Paths.StoreRootDirectory));
+        Assert.True(Directory.Exists(env.Paths.LogsDirectory));
+    }
+
     private sealed class FakeEnvironment(string root) : IUsmtEnvironment
     {
         public UsmtPaths Paths { get; } = new(root, Path.Combine(root, "amd64"), Path.Combine(root, "amd64"),

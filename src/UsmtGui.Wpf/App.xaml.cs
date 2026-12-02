@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using UsmtGui.Application.Abstractions;
+using UsmtGui.Application.Workspace;
 using UsmtGui.Infrastructure;
 using UsmtGui.Wpf.Services;
 using UsmtGui.Wpf.ViewModels;
@@ -51,6 +52,18 @@ public partial class App
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<ShellWindow>();
         _services = services.BuildServiceProvider();
+
+        // Repositório recém-clonado ou HD novo: cria STORE, Logs e a pasta de configuração que faltarem,
+        // para não depender da primeira execução do ScanState.
+        var failures = WorkspaceFolders.Ensure(
+            _services.GetRequiredService<IUsmtEnvironment>().Paths,
+            _services.GetRequiredService<IFileSystem>());
+        if (failures.Count > 0)
+        {
+            MessageBox.Show(
+                "Não foi possível criar as pastas de trabalho:\n\n" + string.Join("\n", failures),
+                "USMT Gui", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
 
         // Sem scanstate.exe/loadstate.exe: oferece o assistente (runtime\UsmtGui.Setup.exe), que baixa o USMT do ADK.
         if (OfferSetupWhenUsmtMissing(baseDirectory, _services.GetRequiredService<IUsmtEnvironment>()))

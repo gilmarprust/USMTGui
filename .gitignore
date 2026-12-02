@@ -26,9 +26,11 @@
 # ---------------------------------------------------------------
 # Dados de cada migração e estado local
 # ---------------------------------------------------------------
-/Store/
-/STORE/
-/Logs/
+# As pastas ficam no repositório (.gitkeep), o conteúdo não.
+/STORE/*
+!/STORE/.gitkeep
+/Logs/*
+!/Logs/.gitkeep
 /shared/config/*
 !/shared/config/.gitkeep
 !/shared/config/setup.ini.example
