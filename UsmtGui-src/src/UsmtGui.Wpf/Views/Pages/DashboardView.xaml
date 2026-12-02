@@ -1,0 +1,295 @@
+<UserControl x:Class="UsmtGui.Wpf.Views.Pages.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:UsmtGui.Wpf.Controls"
+             xmlns:vm="clr-namespace:UsmtGui.Wpf.ViewModels.Pages"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:DashboardViewModel}">
+    <UserControl.Resources>
+        <!-- Ícone grande de status (check verde / X vermelho), como no print de referência. -->
+        <Style x:Key="BigStatus" TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+            <Setter Property="FontSize" Value="46" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,6,0,10" />
+        </Style>
+        <Style x:Key="CenterText" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="2,0,0,14">
+                <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Refresh}" Foreground="{StaticResource Brush.TextMuted}" />
+                <TextBlock Margin="8,0,0,0" Foreground="{StaticResource Brush.TextMuted}"
+                           Text="{Binding LastRefresh, StringFormat='Última atualização: {0:dd/MM/yyyy HH:mm:ss}', TargetNullValue='Atualizando...'}" />
+            </StackPanel>
+
+            <!-- Linha 1: status rápidos -->
+            <UniformGrid Columns="4">
+                <c:Card Title="Binários USMT" Icon="{StaticResource Icon.Settings}">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource BigStatus}" Text="{Binding BinariesStatus, Converter={StaticResource StatusToGlyph}}"
+                                   Foreground="{Binding BinariesStatus, Converter={StaticResource StatusToBrush}}" />
+                        <TextBlock Style="{StaticResource CenterText}" Text="{Binding BinariesText}" />
+                        <TextBlock Style="{StaticResource CenterText}" Margin="0,4,0,0" Foreground="{StaticResource Brush.TextMuted}" FontSize="12"
+                                   Text="{Binding Environment.Paths.BinariesDirectory}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    </StackPanel>
+                </c:Card>
+                <c:Card Title="Administrador" Icon="{StaticResource Icon.Admin}">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource BigStatus}" Text="{Binding AdminStatus, Converter={StaticResource StatusToGlyph}}"
+                                   Foreground="{Binding AdminStatus, Converter={StaticResource StatusToBrush}}" />
+                        <TextBlock Style="{StaticResource CenterText}" Text="{Binding AdminText}" />
+                        <TextBlock Style="{StaticResource CenterText}" Margin="0,4,0,0" Foreground="{StaticResource Brush.TextMuted}" FontSize="12"
+                                   Text="{Binding Environment.Architecture, StringFormat='Arquitetura do sistema: {0}'}" />
+                    </StackPanel>
+                </c:Card>
+                <c:Card Title="Stores no HD" Icon="{StaticResource Icon.HardDrive}">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource Text.BigNumber}" HorizontalAlignment="Center" FontSize="40" Text="{Binding Stores.Count}" />
+                        <TextBlock Style="{StaticResource CenterText}" Text="{Binding StoresTotal, StringFormat='{}{0} no total'}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0"
+                                    Visibility="{Binding CurrentComputerHasStore, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="12" Text="{StaticResource Icon.Warning}" Foreground="{StaticResource Brush.Warning}" />
+                            <TextBlock Margin="6,0,0,0" FontSize="12" Foreground="{StaticResource Brush.Warning}" Text="Este computador já tem um store" />
+                        </StackPanel>
+                    </StackPanel>
+                </c:Card>
+                <c:Card Title="Espaço no HD externo" Icon="{StaticResource Icon.HardDrive}">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Text.BigNumber}" HorizontalAlignment="Center" FontSize="40"
+                                   Text="{Binding Drive.UsedPercent, StringFormat='{}{0:0}%', TargetNullValue='-'}" />
+                        <ProgressBar Margin="0,6,0,8" Maximum="100" Value="{Binding Drive.UsedPercent, Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource CenterText}" Text="{Binding DriveText}" />
+                        <TextBlock Style="{StaticResource CenterText}" Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Brush.TextMuted}">
+                            <Run Text="{Binding Drive.Name, Mode=OneWay}" /> <Run Text="{Binding Drive.Label, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </c:Card>
+            </UniformGrid>
+
+            <!-- Linha 2: perfis, XMLs, últimas execuções -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <c:Card Title="Perfis detectados" Icon="{StaticResource Icon.People}">
+                    <c:Card.HeaderActions>
+                        <Button Command="{Binding GoToCommand}" CommandParameter="ScanState" Content="ScanState" Padding="10,3" MinHeight="26" />
+                    </c:Card.HeaderActions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,4,24,0">
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.People}" Foreground="{StaticResource Brush.Info}" />
+                                <TextBlock Grid.Column="1" Text="Domínio" />
+                                <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding DomainProfiles}" />
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.User}" Foreground="{StaticResource Brush.Success}" />
+                                <TextBlock Grid.Column="1" Text="Locais" />
+                                <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding LocalProfiles}" />
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Warning}" Foreground="{StaticResource Brush.Warning}" />
+                                <TextBlock Grid.Column="1" Text="SID não resolvido" />
+                                <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding UnresolvedProfiles}" />
+                            </Grid>
+                            <Separator />
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.List}" Foreground="{StaticResource Brush.TextMuted}" />
+                                <TextBlock Grid.Column="1" Text="Total" />
+                                <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding Profiles.Count}" />
+                            </Grid>
+                        </StackPanel>
+                        <ListBox Grid.Column="1" ItemsSource="{Binding Profiles}" ItemContainerStyle="{StaticResource ListBoxItem.Plain}" MaxHeight="190"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2" ToolTip="{Binding Sid}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.User}" Foreground="{StaticResource Brush.Title}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Foreground="{StaticResource Brush.TextMuted}" Text="{Binding LastUse, StringFormat='dd/MM/yyyy HH:mm', TargetNullValue='-'}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </c:Card>
+
+                <c:Card Grid.Column="1" Title="XMLs personalizados" Icon="{StaticResource Icon.Code}">
+                    <c:Card.HeaderActions>
+                        <Button Command="{Binding GoToCommand}" CommandParameter="Xml" Content="Detalhes" Padding="10,3" MinHeight="26" />
+                    </c:Card.HeaderActions>
+                    <StackPanel Margin="0,4,0,0">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Check}" Foreground="{StaticResource Brush.Success}" />
+                            <TextBlock Grid.Column="1" Text="Válidos" />
+                            <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding XmlOk}" />
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Warning}" Foreground="{StaticResource Brush.Warning}" />
+                            <TextBlock Grid.Column="1" Text="Com avisos" />
+                            <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding XmlWarnings}" />
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="26" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Cancel}" Foreground="{StaticResource Brush.Error}" />
+                            <TextBlock Grid.Column="1" Text="Com erros" />
+                            <TextBlock Grid.Column="2" FontWeight="SemiBold" Text="{Binding XmlErrors}" />
+                        </Grid>
+                    </StackPanel>
+                </c:Card>
+
+                <c:Card Grid.Column="2" Title="Última execução" Icon="{StaticResource Icon.History}">
+                    <c:Card.HeaderActions>
+                        <Button Command="{Binding GoToCommand}" CommandParameter="Logs" Content="Logs" Padding="10,3" MinHeight="26" />
+                    </c:Card.HeaderActions>
+                    <ItemsControl ItemsSource="{Binding Runs}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" VerticalAlignment="Top" Margin="0,2,0,0"
+                                               Text="{Binding Status, Converter={StaticResource StatusToGlyph}}"
+                                               Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                    <StackPanel Grid.Column="1">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Brush.TextMuted}" Text="{Binding When}" />
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                        </DockPanel>
+                                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Result}" />
+                                        <TextBlock Style="{StaticResource Text.Muted}" FontSize="12" Text="{Binding Detail}"
+                                                   Visibility="{Binding Detail, Converter={StaticResource NullToVisibility}}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </c:Card>
+            </Grid>
+
+            <!-- Linha 3: stores e preset ativo -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+
+                <c:Card Title="Stores (uma pasta por computador)" Icon="{StaticResource Icon.HardDrive}">
+                    <c:Card.HeaderActions>
+                        <Button Command="{Binding GoToCommand}" CommandParameter="LoadState" Content="LoadState" Padding="10,3" MinHeight="26" />
+                    </c:Card.HeaderActions>
+                    <Grid>
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,6" Text="Nenhum store encontrado na pasta STORE."
+                                   Visibility="{Binding Stores.Count, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}" />
+                        <ListBox ItemsSource="{Binding Stores}" ItemContainerStyle="{StaticResource ListBoxItem.Plain}" MaxHeight="200"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3" ToolTip="{Binding FullPath}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="26" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="130" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock FontSize="14">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                                                    <Setter Property="Text" Value="{StaticResource Icon.Warning}" />
+                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+                                                    <Setter Property="ToolTip" Value="Pasta sem USMT\USMT.MIG" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasMigrationData}" Value="True">
+                                                            <Setter Property="Text" Value="{StaticResource Icon.Check}" />
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+                                                            <Setter Property="ToolTip" Value="Store com dados de migração" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="2" Text="{Binding SizeBytes, Converter={StaticResource Bytes}}" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="3" Foreground="{StaticResource Brush.TextMuted}" TextAlignment="Right"
+                                                   Text="{Binding LastModified, StringFormat='dd/MM/yyyy HH:mm'}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </c:Card>
+
+                <c:Card Grid.Column="1" Title="Preset ativo" Icon="{StaticResource Icon.Star}">
+                    <c:Card.HeaderActions>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding GoToCommand}" CommandParameter="Presets" Content="Presets" Padding="10,3" MinHeight="26" Margin="0,0,6,0" />
+                            <Button Command="{Binding GoToCommand}" CommandParameter="Options" Content="Opções" Padding="10,3" MinHeight="26" />
+                        </StackPanel>
+                    </c:Card.HeaderActions>
+                    <StackPanel DataContext="{Binding Presets.Active}" Margin="0,4,0,0">
+                        <TextBlock FontSize="16" Text="{Binding Name}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,2,0,8" Text="{Binding Description}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Foreground="{StaticResource Brush.TextMuted}" Text="ScanState /i" Margin="0,3" />
+                            <ItemsControl Grid.Column="1" Margin="0,3" ItemsSource="{Binding ScanState.Common.MigrationXmlFiles}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Badge}" Margin="0,0,6,4"><TextBlock Text="{Binding}" FontSize="12" /></Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Grid.Row="1" Foreground="{StaticResource Brush.TextMuted}" Text="LoadState /i" Margin="0,3" />
+                            <ItemsControl Grid.Row="1" Grid.Column="1" Margin="0,3" ItemsSource="{Binding LoadState.Common.MigrationXmlFiles}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Badge}" Margin="0,0,6,4"><TextBlock Text="{Binding}" FontSize="12" /></Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Grid.Row="2" Foreground="{StaticResource Brush.TextMuted}" Text="/config" Margin="0,3" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,3" Text="{Binding ScanState.Common.ConfigFile, TargetNullValue='(nenhum)'}" />
+                        </Grid>
+                    </StackPanel>
+                </c:Card>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

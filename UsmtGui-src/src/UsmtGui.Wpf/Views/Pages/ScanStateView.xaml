@@ -1,0 +1,196 @@
+<UserControl x:Class="UsmtGui.Wpf.Views.Pages.ScanStateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:UsmtGui.Wpf.Controls"
+             xmlns:vm="clr-namespace:UsmtGui.Wpf.ViewModels.Pages"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ScanStateViewModel}">
+    <UserControl.Resources>
+        <!-- Selo cinza pequeno (tipo de conta, Windows/Oculto). -->
+        <Style x:Key="Badge.Small" TargetType="Border" BasedOn="{StaticResource Badge}">
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="Background" Value="#444" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextElement.FontSize" Value="11" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextMuted}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="0,0,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.8*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="1.3*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="200" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===================== 1. Usuários ===================== -->
+        <c:Card Title="1. Usuários" Icon="{StaticResource Icon.People}" IsEnabled="{Binding IsIdle}">
+            <c:Card.HeaderActions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Marcar todos" Command="{Binding SelectAllUsersCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Check}" />
+                    </Button>
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Desmarcar todos" Command="{Binding ClearUsersCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Cancel}" />
+                    </Button>
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Ler perfis e raiz do C: de novo" Command="{Binding RefreshCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Refresh}" />
+                    </Button>
+                </StackPanel>
+            </c:Card.HeaderActions>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Muted}" FontSize="12" Text="{Binding UserModeText}" />
+                <TextBlock DockPanel.Dock="Top" Margin="0,4,0,8" FontSize="12">
+                    <Run FontWeight="SemiBold" Text="{Binding SelectedUserCount, Mode=OneWay}" /><Run Foreground="{StaticResource Brush.TextMuted}" Text=" marcado(s) · " /><Run FontWeight="SemiBold" Text="{Binding SelectedUsersSize, Mode=OneWay, Converter={StaticResource Bytes}}" />
+                    <Run Foreground="{StaticResource Brush.TextMuted}" Text="{Binding SizeNote, Mode=OneWay}" />
+                </TextBlock>
+                <ListBox ItemsSource="{Binding Users}" ItemContainerStyle="{StaticResource ListBoxItem.Plain}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:UserProfileRowViewModel}">
+                            <Grid Margin="0,2,4,6">
+                                <Grid.ToolTip>
+                                    <TextBlock><Run Text="{Binding ProfilePath, Mode=OneWay}" /><LineBreak /><Run Text="{Binding Sid, Mode=OneWay}" /></TextBlock>
+                                </Grid.ToolTip>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox VerticalAlignment="Top" Margin="0,2,6,0" IsChecked="{Binding IsSelected}" />
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <Border Margin="8,0,0,0" Style="{StaticResource Badge.Small}">
+                                            <TextBlock Text="{Binding Kind}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock FontSize="11" Foreground="{StaticResource Brush.TextMuted}" Text="{Binding LastUseText}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Top" FontSize="12" Text="{Binding SizeText}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </c:Card>
+
+        <!-- ===================== 2. Exclusões da raiz C: ===================== -->
+        <c:Card Grid.Column="1" Title="2. Exclusões da raiz C:" Icon="{StaticResource Icon.Folder}" IsEnabled="{Binding IsIdle}">
+            <c:Card.HeaderActions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Voltar ao padrão do modelo" Command="{Binding ResetRootItemsCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Undo}" />
+                    </Button>
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Desmarcar todos" Command="{Binding ClearRootItemsCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Cancel}" />
+                    </Button>
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Ver o modelo e a prévia do XML" Command="{Binding EditExclusionsCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Code}" />
+                    </Button>
+                </StackPanel>
+            </c:Card.HeaderActions>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6"
+                            Visibility="{Binding RootExclusionsEnabled, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Warning}" Foreground="{StaticResource Brush.Warning}" />
+                    <TextBlock Margin="8,0,0,0" FontSize="12" TextWrapping="Wrap" Text="A geração do UncondExclude.xml está desligada no preset." />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,0,0,8">
+                    <Run FontWeight="SemiBold" Foreground="{StaticResource Brush.Text}" Text="{Binding ExcludedRootCount, Mode=OneWay}" /><Run Text=" item(ns) não entram no store. Modelo: " /><Run Foreground="{StaticResource Brush.Text}" Text="{Binding TemplateName, Mode=OneWay}" /><Run Text=". Pastas do Windows ficam bloqueadas." />
+                </TextBlock>
+                <ListBox ItemsSource="{Binding RootItems}" ItemContainerStyle="{StaticResource ListBoxItem.Plain}" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         IsEnabled="{Binding RootExclusionsEnabled}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:RootItemViewModel}">
+                            <Grid Margin="0,1,4,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="24" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" Margin="0,3,4,3" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource Text.Icon}" FontSize="14" Foreground="{StaticResource Brush.Title}"
+                                           Text="{Binding IconKey, Converter={StaticResource ResourceKey}}" />
+                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <Border Grid.Column="3" Style="{StaticResource Badge.Small}" Visibility="{Binding Tag, Converter={StaticResource NullToVisibility}}">
+                                    <TextBlock Text="{Binding Tag}" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </c:Card>
+
+        <!-- ===================== 3. Executar (progresso e log ficam no rodapé da janela) ===================== -->
+        <Grid Grid.Column="2">
+
+            <c:Card Title="3. Executar" Icon="{StaticResource Icon.Play}">
+                <c:Card.HeaderActions>
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Abrir a pasta do store" Command="{Binding OpenStoreCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.OpenFolder}" />
+                    </Button>
+                </c:Card.HeaderActions>
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap">
+                        <Run Foreground="{StaticResource Brush.TextMuted}" Text="Destino: " /><Run Text="{Binding StorePath, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{StaticResource Brush.TextMuted}"
+                               Visibility="{Binding DestinationFreeBytes, Converter={StaticResource NullToVisibility}}">
+                        <Run Text="Livre no destino: " /><Run Foreground="{StaticResource Brush.Text}" Text="{Binding DestinationFreeBytes, Mode=OneWay, Converter={StaticResource Bytes}}" />
+                    </TextBlock>
+                    <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding Checks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" VerticalAlignment="Top" Margin="0,2,0,0"
+                                               Text="{Binding Status, Converter={StaticResource StatusToGlyph}}"
+                                               Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                    <TextBlock Grid.Column="1" FontSize="12" TextWrapping="Wrap" Text="{Binding Text}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Accent}" Padding="14,5" Command="{Binding StartCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Play}" />
+                                <TextBlock Margin="8,0,0,0" Text="Iniciar ScanState" />
+                            </StackPanel>
+                        </Button>
+                        <Button Margin="8,0,0,0" Padding="12,5" Command="{Binding CancelCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Stop}" />
+                                <TextBlock Margin="8,0,0,0" Text="Cancelar" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </c:Card>
+        </Grid>
+
+        <!-- ===================== Comando ===================== -->
+        <c:Card Grid.Row="1" Grid.ColumnSpan="3" Title="Comando" Icon="{StaticResource Icon.Code}">
+            <c:Card.HeaderActions>
+                <Button Content="Editar opções" Padding="10,3" MinHeight="26" Command="{Binding EditOptionsCommand}" />
+            </c:Card.HeaderActions>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Muted}" Margin="0,0,0,8" FontSize="12">
+                    <Run Text="Preset:" /> <Run Foreground="{StaticResource Brush.Text}" Text="{Binding Presets.Active.Name, Mode=OneWay}" />
+                    <Run Text=" · atualizado com os usuários e exclusões marcados. Os nomes de log mudam na hora de executar." />
+                </TextBlock>
+                <TextBox Style="{StaticResource TextBox.Code}" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MinHeight="60" MaxHeight="110" Text="{Binding CommandPreview, Mode=OneWay}" />
+            </DockPanel>
+        </c:Card>
+    </Grid>
+</UserControl>

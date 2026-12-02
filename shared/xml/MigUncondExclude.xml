@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<migration urlid="http://www.microsoft.com/migration/1.0/migxmlext/MigUncondExclude">
+	<component type="Documents" context="System">
+		<displayName>Exclude</displayName>
+		<role role="Data">
+			<rules>
+				<excludeAttributes attributes="Security">
+					<objectSet>
+						<pattern type="File">* [*]</pattern>
+					</objectSet>
+				</excludeAttributes>
+				<unconditionalExclude>
+					<!--<objectSet>
+						<script>MigXmlHelper.GenerateDrivePatterns ("* [*.mp3]", "Fixed")</script>
+					</objectSet>-->
+					<objectSet>
+						<pattern type="File">C:\ProgramData\Microsoft\Windows Defender\* [*]</pattern>
+						<pattern type="File">C:\Suporte_TI\* [*]</pattern>
+						<pattern type="File">C:\protocols\* [*]</pattern>
+						<pattern type="File">C:\Intel\* [*]</pattern>
+						<pattern type="File">C:\inetpub\* [*]</pattern>
+						<pattern type="File">C:\Temp\* [*]</pattern>
+						<pattern type="File">C:\tmp\* [*]</pattern>
+						<pattern type="File">C:\_SMSTaskSequence\* [*]</pattern>
+						<pattern type="File">C:\MININT\* [*]</pattern>
+						<pattern type="File">C:\Drive* [*]</pattern>
+						<pattern type="File">C:\Ora* [*]</pattern>
+						<pattern type="File">C:\CAD Desktop_SW\* [*]</pattern>
+						<pattern type="File">C:\CAD-CIDEON-SAP\* [*]</pattern>
+						<pattern type="File">C:\SapWorkDir\* [*]</pattern>
+						<pattern type="File">C:\SAP_SW\* [*]</pattern>
+						<pattern type="File">C:\Senior\* [*]</pattern>
+						<pattern type="File">C:\PerfLogs\* [*]</pattern>
+						<pattern type="File">C:\NVIDIA\* [*]</pattern>
+						<pattern type="File">C:\Recovery\* [*]</pattern>
+						<pattern type="File">C:\Hotfix\* [*]</pattern>
+						<pattern type="File">C:\Dell\* [*]</pattern>
+						<pattern type="File">C:\OneDrive* [*]</pattern>
+						<pattern type="File">C:\Windows.Old\* [*]</pattern>
+						<pattern type="File">C:\CS\* [*]</pattern>
+						<pattern type="File">C:\DC\* [*]</pattern>
+						<pattern type="File">C:\printers_remapped\* [*]</pattern>
+						<pattern type="File">C:\$SysReset\* [*]</pattern>
+						<pattern type="File">C:\Offline\* [*]</pattern>
+						<pattern type="File">D:\* [*]</pattern>
+						<pattern type="File">E:\* [*]</pattern>
+						<pattern type="File">F:\* [*]</pattern>
+						<pattern type="File">G:\* [*]</pattern>
+						<pattern type="File">H:\* [*]</pattern>
+						<pattern type="File">I:\* [*]</pattern>
+						<pattern type="File">J:\* [*]</pattern>
+						<pattern type="File">K:\* [*]</pattern>
+						<pattern type="File">L:\* [*]</pattern>
+						<pattern type="File">M:\* [*]</pattern>
+						<pattern type="File">N:\* [*]</pattern>
+						<pattern type="File">O:\* [*]</pattern>
+						<pattern type="File">P:\* [*]</pattern>
+						<pattern type="File">Q:\* [*]</pattern>
+						<pattern type="File">R:\* [*]</pattern>
+						<pattern type="File">S:\* [*]</pattern>
+						<pattern type="File">T:\* [*]</pattern>
+						<pattern type="File">U:\* [*]</pattern>
+						<pattern type="File">V:\* [*]</pattern>
+						<pattern type="File">X:\* [*]</pattern>
+						<pattern type="File">Y:\* [*]</pattern>
+						<pattern type="File">Z:\* [*]</pattern>
+					</objectSet>
+				</unconditionalExclude>
+			</rules>
+		</role>
+	</component>
+	<component type="Documents" context="User">
+		<displayName>Exclude_User</displayName>
+		<role role="Data">
+			<rules>
+				<unconditionalExclude>
+					<!--<objectSet>
+						<script>MigXmlHelper.GenerateDrivePatterns ("* [*.mp3]", "Fixed")</script>
+					</objectSet>-->
+					<objectSet>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\NVIDIA\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Google\Chrome\User Data\Default\Service Worker\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\OneDrive* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Package Cache\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Temp\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\VirtualStore\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Publishers\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\ConnectedDevicesPlatform\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Comms\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Adobe\AcroCef\DC\Acrobat\Cache\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\D3DSCache\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Microsoft\Outlook [*.ost]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\CrashDumps\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\CrashDumps\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Citrix\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Mozilla\Firefox\Profiles\*\*cache* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Programs\* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\Microsoft\Teams\* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\McAfee\* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\.dotnet\* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\Code\* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\Code - Insiders\* [*]</pattern>
+						<pattern type="File">%CSIDL_PROFILE%\OneDrive* [*]</pattern>
+						<pattern type="File">%CSIDL_PROFILE%\.eclipse\* [*]</pattern>
+						<pattern type="File">%CSIDL_PROFILE%\.nuget\* [*]</pattern>
+						<pattern type="File">%CSIDL_PROFILE%\.vscode\* [*]</pattern>
+					</objectSet>
+				</unconditionalExclude>
+			</rules>
+		</role>
+	</component>
+</migration>

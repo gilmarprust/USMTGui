@@ -1,0 +1,86 @@
+<UserControl x:Class="UsmtGui.Wpf.Views.Pages.ConfigurationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:UsmtGui.Wpf.ViewModels.Pages"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ConfigurationViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="ShortcutTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.CardTitle}">
+            <Setter Property="Margin" Value="12,0,0,0" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+        <StackPanel>
+            <UniformGrid Columns="2">
+                <Button Style="{StaticResource Button.Card}" Command="{Binding GoToCommand}" CommandParameter="Presets">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="22" Foreground="{StaticResource Brush.Title}" Text="{StaticResource Icon.List}" />
+                            <TextBlock Style="{StaticResource ShortcutTitle}" Text="Presets" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,10,0,0" Text="Conjuntos de opções prontos (Config.xml, apps, configurações). Escolha qual fica ativo." />
+                        <TextBlock Margin="0,8,0,0">
+                            <Run Foreground="{StaticResource Brush.TextMuted}" Text="Ativo:" /> <Run Text="{Binding Presets.Active.Name, Mode=OneWay}" />
+                            <Run Foreground="{StaticResource Brush.TextMuted}" Text="{Binding Presets.Presets.Count, Mode=OneWay, StringFormat=' · {0} presets'}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.Card}" Command="{Binding GoToCommand}" CommandParameter="Options">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="22" Foreground="{StaticResource Brush.Title}" Text="{StaticResource Icon.Equalizer}" />
+                            <TextBlock Style="{StaticResource ShortcutTitle}" Text="Opções" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,10,0,0" Text="Todas as opções do ScanState e do LoadState: XMLs (/i), /config, usuários, store, criptografia, log e avançado, com prévia do comando." />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.Card}" Command="{Binding GoToCommand}" CommandParameter="Uncond">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="22" Foreground="{StaticResource Brush.Title}" Text="{StaticResource Icon.Folder}" />
+                            <TextBlock Style="{StaticResource ShortcutTitle}" Text="UncondExclude" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,10,0,0" Text="Itens da raiz do C: excluídos sempre. Usa o MigUncondExclude.xml como modelo e gera o UncondExclude.xml na hora." />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.Card}" Command="{Binding GoToCommand}" CommandParameter="Config">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="22" Foreground="{StaticResource Brush.Title}" Text="{StaticResource Icon.Page}" />
+                            <TextBlock Style="{StaticResource ShortcutTitle}" Text="config.xml" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,10,0,0" Text="Liga e desliga componentes do Config.xml ou gera um novo com scanstate /genconfig." />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Margin="0,0,0,8" Text="PASTAS USADAS" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <TextBlock Foreground="{StaticResource Brush.TextMuted}" Text="Aplicação" Margin="0,3" />
+                        <TextBlock Grid.Column="1" Text="{Binding Environment.Paths.BaseDirectory}" Margin="0,3" />
+                        <TextBlock Grid.Row="1" Foreground="{StaticResource Brush.TextMuted}" Text="Binários" Margin="0,3" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Environment.Paths.BinariesDirectory}" Margin="0,3" />
+                        <TextBlock Grid.Row="2" Foreground="{StaticResource Brush.TextMuted}" Text="XMLs" Margin="0,3" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Environment.Paths.XmlDirectory}" Margin="0,3" />
+                        <TextBlock Grid.Row="3" Foreground="{StaticResource Brush.TextMuted}" Text="Stores" Margin="0,3" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Environment.Paths.StoreRootDirectory}" Margin="0,3" />
+                        <TextBlock Grid.Row="4" Foreground="{StaticResource Brush.TextMuted}" Text="Logs" Margin="0,3" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Environment.Paths.LogsDirectory}" Margin="0,3" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Text.Muted}" Margin="0,10,0,0" FontSize="12"
+                               Text="Os caminhos podem ser alterados em UsmtGui.settings.json, ao lado do executável. Presets e estado ficam em Config\." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

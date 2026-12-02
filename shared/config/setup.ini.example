@@ -1,0 +1,20 @@
+; Copie para setup.ini (nesta pasta) para trocar os endereços usados pelo UsmtGui.Setup.exe.
+; Linhas comentadas usam o valor padrão (fontes oficiais da Microsoft).
+
+; Versão do .NET Desktop Runtime baixada (zip de binários x64, extraído em runtime\)
+;DotnetVersion=10.0.15
+
+; Endereço direto do zip (padrão: o arquivo do link "Binaries x64" do site do .NET)
+;RuntimeZipUrl=https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.15/windowsdesktop-runtime-10.0.15-win-x64.zip
+
+; Zip do .NET Runtime base (dotnet.exe, host\fxr, Microsoft.NETCore.App). O zip do Desktop não traz esses arquivos.
+;CoreZipUrl=https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.15/dotnet-runtime-10.0.15-win-x64.zip
+
+; Metadados das versões do .NET (de onde vem o SHA-512 conferido)
+;DotnetReleasesUrl=https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json
+
+; Instalador do Windows ADK mais recente (adksetup.exe)
+;AdkSetupUrl=https://go.microsoft.com/fwlink/?linkid=2289980
+
+; Opcional: endereço interno da empresa com o CMTrace.exe (precisa ser assinado pela Microsoft)
+;CmTraceUrl=https://servidor.interno/ferramentas/CMTrace.exe

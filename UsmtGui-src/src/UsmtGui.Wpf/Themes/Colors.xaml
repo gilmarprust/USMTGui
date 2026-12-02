@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Paleta dark cinza-grafite (referência: print enviado pelo técnico). -->
+    <Color x:Key="Color.TopBar">#383838</Color>
+    <Color x:Key="Color.Sidebar">#2B2B2B</Color>
+    <Color x:Key="Color.Background">#303030</Color>
+    <Color x:Key="Color.Card">#3B3B3B</Color>
+    <Color x:Key="Color.CardHeader">#414141</Color>
+    <Color x:Key="Color.Input">#2A2A2A</Color>
+    <Color x:Key="Color.Hover">#474747</Color>
+    <Color x:Key="Color.Pressed">#525252</Color>
+    <Color x:Key="Color.Border">#4C4C4C</Color>
+    <Color x:Key="Color.BorderStrong">#5E5E5E</Color>
+    <Color x:Key="Color.Text">#E6E6E6</Color>
+    <Color x:Key="Color.TextMuted">#A9A9A9</Color>
+    <Color x:Key="Color.TextDisabled">#707070</Color>
+    <Color x:Key="Color.Title">#C6D9F1</Color>
+    <Color x:Key="Color.Accent">#1D5FA8</Color>
+    <Color x:Key="Color.AccentHover">#2A70BE</Color>
+    <Color x:Key="Color.AccentPressed">#174E8C</Color>
+    <Color x:Key="Color.AccentSoft">#2A3E57</Color>
+    <Color x:Key="Color.Success">#3DD68C</Color>
+    <Color x:Key="Color.Warning">#F2C94C</Color>
+    <Color x:Key="Color.Error">#F06A6A</Color>
+    <Color x:Key="Color.Info">#6AA8F0</Color>
+    <Color x:Key="Color.CustomSoft">#4A3F22</Color>
+    <Color x:Key="Color.ErrorSoft">#4F2B2B</Color>
+
+    <SolidColorBrush x:Key="Brush.TopBar" Color="{StaticResource Color.TopBar}" />
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="{StaticResource Color.Sidebar}" />
+    <SolidColorBrush x:Key="Brush.Background" Color="{StaticResource Color.Background}" />
+    <SolidColorBrush x:Key="Brush.Card" Color="{StaticResource Color.Card}" />
+    <SolidColorBrush x:Key="Brush.CardHeader" Color="{StaticResource Color.CardHeader}" />
+    <SolidColorBrush x:Key="Brush.Input" Color="{StaticResource Color.Input}" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="{StaticResource Color.Hover}" />
+    <SolidColorBrush x:Key="Brush.Pressed" Color="{StaticResource Color.Pressed}" />
+    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="{StaticResource Color.BorderStrong}" />
+    <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Text}" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="{StaticResource Color.TextMuted}" />
+    <SolidColorBrush x:Key="Brush.TextDisabled" Color="{StaticResource Color.TextDisabled}" />
+    <SolidColorBrush x:Key="Brush.Title" Color="{StaticResource Color.Title}" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="{StaticResource Color.AccentHover}" />
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="{StaticResource Color.AccentPressed}" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="{StaticResource Color.AccentSoft}" />
+    <SolidColorBrush x:Key="Brush.CustomSoft" Color="{StaticResource Color.CustomSoft}" />
+    <SolidColorBrush x:Key="Brush.ErrorSoft" Color="{StaticResource Color.ErrorSoft}" />
+    <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}" />
+    <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+    <SolidColorBrush x:Key="Brush.Error" Color="{StaticResource Color.Error}" />
+    <SolidColorBrush x:Key="Brush.Info" Color="{StaticResource Color.Info}" />
+
+    <FontFamily x:Key="Font.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="Font.Text">Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas</FontFamily>
+
+    <!-- Glifos (Segoe Fluent Icons / MDL2). -->
+    <sys:String x:Key="Icon.Home">&#xE80F;</sys:String>
+    <sys:String x:Key="Icon.Upload">&#xE898;</sys:String>
+    <sys:String x:Key="Icon.Download">&#xE896;</sys:String>
+    <sys:String x:Key="Icon.Settings">&#xE713;</sys:String>
+    <sys:String x:Key="Icon.List">&#xE8FD;</sys:String>
+    <sys:String x:Key="Icon.Equalizer">&#xE9E9;</sys:String>
+    <sys:String x:Key="Icon.Folder">&#xE8B7;</sys:String>
+    <sys:String x:Key="Icon.Page">&#xE7C3;</sys:String>
+    <sys:String x:Key="Icon.Code">&#xE943;</sys:String>
+    <sys:String x:Key="Icon.Report">&#xE9F9;</sys:String>
+    <sys:String x:Key="Icon.History">&#xE81C;</sys:String>
+    <sys:String x:Key="Icon.Check">&#xE73E;</sys:String>
+    <sys:String x:Key="Icon.Cancel">&#xE711;</sys:String>
+    <sys:String x:Key="Icon.Warning">&#xE7BA;</sys:String>
+    <sys:String x:Key="Icon.Info">&#xE946;</sys:String>
+    <sys:String x:Key="Icon.Refresh">&#xE72C;</sys:String>
+    <sys:String x:Key="Icon.Admin">&#xE7EF;</sys:String>
+    <sys:String x:Key="Icon.Monitor">&#xE7F4;</sys:String>
+    <sys:String x:Key="Icon.User">&#xE77B;</sys:String>
+    <sys:String x:Key="Icon.People">&#xE716;</sys:String>
+    <sys:String x:Key="Icon.HardDrive">&#xEDA2;</sys:String>
+    <sys:String x:Key="Icon.Tag">&#xE8EC;</sys:String>
+    <sys:String x:Key="Icon.Save">&#xE74E;</sys:String>
+    <sys:String x:Key="Icon.Add">&#xE710;</sys:String>
+    <sys:String x:Key="Icon.Delete">&#xE74D;</sys:String>
+    <sys:String x:Key="Icon.Copy">&#xE8C8;</sys:String>
+    <sys:String x:Key="Icon.Edit">&#xE70F;</sys:String>
+    <sys:String x:Key="Icon.Play">&#xE768;</sys:String>
+    <sys:String x:Key="Icon.Stop">&#xE71A;</sys:String>
+    <sys:String x:Key="Icon.Open">&#xE8E5;</sys:String>
+    <sys:String x:Key="Icon.OpenFolder">&#xE838;</sys:String>
+    <sys:String x:Key="Icon.ChevronDown">&#xE70D;</sys:String>
+    <sys:String x:Key="Icon.ChevronUp">&#xE70E;</sys:String>
+    <sys:String x:Key="Icon.ChevronRight">&#xE76C;</sys:String>
+    <sys:String x:Key="Icon.Star">&#xE734;</sys:String>
+    <sys:String x:Key="Icon.Search">&#xE721;</sys:String>
+    <sys:String x:Key="Icon.Undo">&#xE7A7;</sys:String>
+    <sys:String x:Key="Icon.Construction">&#xE822;</sys:String>
+</ResourceDictionary>

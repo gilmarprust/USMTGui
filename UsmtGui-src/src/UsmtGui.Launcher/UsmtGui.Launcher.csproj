@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    UsmtGui.exe da raiz: o exe que o técnico abre. Usa o .NET Framework 4.8 (já vem no Windows 10/11),
+    então nunca mostra o aviso padrão do Windows pedindo o instalador do .NET. Confere runtime\ e o app;
+    se faltar algo, abre o assistente (runtime\UsmtGui.Setup.exe); senão abre runtime\UsmtGui.App.exe.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>UsmtGui</AssemblyName>
+    <RootNamespace>UsmtGui.Launcher</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\UsmtGui.Wpf\Assets\UsmtGui.ico</ApplicationIcon>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+</Project>

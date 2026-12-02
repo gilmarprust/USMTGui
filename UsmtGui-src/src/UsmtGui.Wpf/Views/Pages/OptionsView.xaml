@@ -1,0 +1,368 @@
+<UserControl x:Class="UsmtGui.Wpf.Views.Pages.OptionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:UsmtGui.Wpf.Controls"
+             xmlns:vm="clr-namespace:UsmtGui.Wpf.ViewModels.Pages"
+             xmlns:opt="clr-namespace:UsmtGui.Wpf.ViewModels.Options"
+             x:Name="Root"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:OptionsViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+            <Setter Property="Margin" Value="0,10,0,5" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Text.Muted}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="24,0,0,4" />
+        </Style>
+
+        <!-- ===== Seções compartilhadas por ScanState e LoadState (DataContext = CommonOptionsEditor) ===== -->
+        <DataTemplate x:Key="RulesSection" DataType="{x:Type opt:CommonOptionsEditor}">
+            <c:Card Title="Regras de migração (/i e /config)" Icon="{StaticResource Icon.Code}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="12" Text="Marque os XMLs usados com /i. A ordem da lista é a ordem no comando." />
+                    <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding XmlFiles}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Name}" IsEnabled="{Binding IsEnabled}"
+                                              ToolTipService.ShowOnDisabled="True">
+                                        <CheckBox.Style>
+                                            <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter Property="ToolTip" Value="A Microsoft não recomenda usar MigDocs.xml e MigUser.xml juntos. Desmarque o outro para usar este." />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </CheckBox.Style>
+                                    </CheckBox>
+                                    <Border Grid.Column="1" Margin="8,0" Style="{StaticResource Badge.Xml}" Tag="{Binding Badge}"
+                                            ToolTip="Original = XML da Microsoft (ADK). Personalizado = XML criado por você.">
+                                        <TextBlock Text="{Binding Detail}" />
+                                    </Border>
+                                    <Button Grid.Column="2" Style="{StaticResource Button.Ghost}" Padding="5,2" MinHeight="24" ToolTip="Subir"
+                                            Command="{Binding DataContext.MoveXmlUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="10" Text="{StaticResource Icon.ChevronUp}" />
+                                    </Button>
+                                    <Button Grid.Column="3" Style="{StaticResource Button.Ghost}" Padding="5,2" MinHeight="24" ToolTip="Descer"
+                                            Command="{Binding DataContext.MoveXmlDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="10" Text="{StaticResource Icon.ChevronDown}" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Label}" Text="Arquivo de configuração (/config)" />
+                    <ComboBox ItemsSource="{Binding ConfigChoices}" SelectedItem="{Binding ConfigFile}" />
+                </StackPanel>
+            </c:Card>
+        </DataTemplate>
+
+        <DataTemplate x:Key="UsersSection" DataType="{x:Type opt:CommonOptionsEditor}">
+            <c:Card Title="Usuários" Icon="{StaticResource Icon.People}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Margin="0,0,0,5" Text="Seleção de usuários" />
+                    <ComboBox ItemsSource="{Binding DataContext.UserModeChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding UserMode}" />
+                    <StackPanel Visibility="{Binding IsSelectedUsers, Converter={StaticResource BoolToVisibility}}">
+                        <CheckBox Margin="0,10,0,2" IsChecked="{Binding UseSidInCommand}" Content="Passar o SID direto em /ui" />
+                        <TextBlock Style="{StaticResource Hint}" Text="Desmarcado: o SID é convertido em DOMINIO\Usuario na hora de montar o comando (forma documentada pela Microsoft)." />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding IsLastLogon, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource Label}" Text="Dias desde o último logon (/uel)" />
+                        <TextBox Width="120" HorizontalAlignment="Left" Text="{Binding LastLogonDays, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="Contas sempre excluídas (/ue), uma por linha" />
+                    <TextBox Style="{StaticResource TextBox.Multiline}" Height="64" Text="{Binding ExcludedAccounts, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Ex.: *\Administrador  ou  DOMINIO\svc_*" />
+                </StackPanel>
+            </c:Card>
+        </DataTemplate>
+
+        <DataTemplate x:Key="EncryptionSection" DataType="{x:Type opt:CommonOptionsEditor}">
+            <c:Card Title="Criptografia do store" Icon="{StaticResource Icon.Admin}">
+                <StackPanel>
+                    <CheckBox IsChecked="{Binding EncryptionEnabled}" Content="Store criptografado (/encrypt no ScanState, /decrypt no LoadState)" />
+                    <StackPanel IsEnabled="{Binding EncryptionEnabled}">
+                        <TextBlock Style="{StaticResource Label}" Text="Algoritmo" />
+                        <ComboBox ItemsSource="{Binding DataContext.StrengthChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding EncryptionStrength}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <RadioButton Content="Chave (/key)" Margin="0,0,20,0" IsChecked="{Binding UseKeyFile, Converter={StaticResource InverseBool}}" />
+                            <RadioButton Content="Arquivo de chave (/keyfile)" IsChecked="{Binding UseKeyFile}" />
+                        </StackPanel>
+                        <PasswordBox Margin="0,6,0,0" c:PasswordBoxAssist.BoundPassword="{Binding EncryptionKey}"
+                                     Visibility="{Binding UseKeyFile, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        <TextBox Margin="0,6,0,0" Text="{Binding EncryptionKeyFile, UpdateSourceTrigger=PropertyChanged}"
+                                 Visibility="{Binding UseKeyFile, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="A chave fica gravada em Config\presets.json. Prefira o arquivo de chave para não deixar a senha no HD." />
+                    </StackPanel>
+                </StackPanel>
+            </c:Card>
+        </DataTemplate>
+
+        <DataTemplate x:Key="LogSection" DataType="{x:Type opt:CommonOptionsEditor}">
+            <c:Card Title="Log e tratamento de erros" Icon="{StaticResource Icon.Report}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Margin="0,0,0,5" Text="Detalhamento do log (/v)" />
+                    <ComboBox ItemsSource="{Binding DataContext.VerbosityChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Verbosity}" />
+                    <CheckBox Margin="0,10,0,4" IsChecked="{Binding WriteProgressLog}" Content="Gravar log de progresso (/progress)" />
+                    <CheckBox IsChecked="{Binding ContinueOnError}" Content="Continuar em erros não fatais (/c)" />
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="Tentativas (/r)" />
+                            <TextBox Text="{Binding RetryCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Vazio = padrão do USMT (3)" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Label}" Text="Espera entre tentativas, s (/w)" />
+                            <TextBox Text="{Binding RetryWaitSeconds, UpdateSourceTrigger=PropertyChanged}" ToolTip="Vazio = padrão do USMT (1)" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </c:Card>
+        </DataTemplate>
+
+        <DataTemplate x:Key="AdvancedSection" DataType="{x:Type opt:CommonOptionsEditor}">
+            <c:Card Title="Avançado" Icon="{StaticResource Icon.Settings}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Margin="0,0,0,5" Text="Argumentos adicionados ao final do comando" />
+                    <TextBox FontFamily="{StaticResource Font.Mono}" Text="{Binding AdditionalArguments, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,6,0,0" Text="Use só para opções que a tela não cobre (ex.: /SF)." />
+                </StackPanel>
+            </c:Card>
+        </DataTemplate>
+
+        <DataTemplate x:Key="MappingGrid">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type opt:MappingRow}">
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="30" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}" ToolTip="Origem" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource Text.Icon}" FontSize="12" HorizontalAlignment="Center" Text="{StaticResource Icon.ChevronRight}" />
+                                <TextBox Grid.Column="2" Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" ToolTip="Destino" />
+                                <Button Grid.Column="3" Margin="6,0,0,0" Style="{StaticResource Button.Ghost}" ToolTip="Remover"
+                                        Command="{Binding DataContext.Load.RemoveMappingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Delete}" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="420" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Barra de ações -->
+        <Border Grid.ColumnSpan="2" Style="{StaticResource Card}" Padding="14,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource Brush.Warning}" Text="Alterações não salvas"
+                               Visibility="{Binding IsDirty, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Margin="0,0,8,0" Command="{Binding DiscardCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Undo}" />
+                            <TextBlock Margin="6,0,0,0" Text="Descartar" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Button.Accent}" Command="{Binding SaveCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Save}" />
+                            <TextBlock Margin="6,0,0,0" Text="Salvar preset" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Brush.TextMuted}" Text="Preset" />
+                    <ComboBox Margin="10,0,24,0" Width="260" ItemsSource="{Binding Presets.Presets}" DisplayMemberPath="Name" SelectedValuePath="Name"
+                              SelectedValue="{Binding EditingPresetName}" />
+                    <RadioButton Style="{StaticResource Toggle.Segment}" GroupName="OptTab" IsChecked="{Binding IsScanTab}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Upload}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                            <TextBlock Margin="6,0,0,0" Text="ScanState" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Toggle.Segment}" GroupName="OptTab" IsChecked="{Binding IsLoadTab}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Download}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                            <TextBlock Margin="6,0,0,0" Text="LoadState" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================== ScanState ===================== -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding IsScanTab, Converter={StaticResource BoolToVisibility}}">
+            <Grid DataContext="{Binding Scan}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource RulesSection}" />
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource UsersSection}" />
+                    <c:Card Title="Exclusões da raiz C: (UncondExclude)" Icon="{StaticResource Icon.Folder}">
+                        <StackPanel>
+                            <CheckBox IsChecked="{Binding UseRootExclusions}" Content="Gerar UncondExclude.xml em runtime com os itens escolhidos" />
+                            <TextBlock Style="{StaticResource Hint}" Text="O modelo sai do /i e entra a versão gerada (modelo + itens da raiz escolhidos antes do ScanState)." />
+                            <TextBlock Style="{StaticResource Label}" Text="XML modelo" />
+                            <ComboBox IsEnabled="{Binding UseRootExclusions}" ItemsSource="{Binding TemplateChoices}" SelectedItem="{Binding UncondExcludeTemplate}" />
+                        </StackPanel>
+                    </c:Card>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <c:Card Title="Store e arquivos" Icon="{StaticResource Icon.HardDrive}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,5" Text="Tipo de store" />
+                            <ComboBox ItemsSource="{Binding DataContext.StoreTypeChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding Common.StoreType}" />
+                            <CheckBox Margin="0,10,0,4" IsChecked="{Binding Overwrite}" Content="Sobrescrever store existente (/o)" />
+                            <CheckBox IsChecked="{Binding LocalOnly}" Content="Somente unidades fixas locais (/localonly)" />
+                            <CheckBox IsChecked="{Binding UseVolumeShadowCopy}" Content="Usar shadow copy para arquivos em uso (/vsc)" />
+                            <TextBlock Style="{StaticResource Hint}" Text="Não funciona com store hardlink." />
+                            <TextBlock Style="{StaticResource Label}" Text="Arquivos criptografados com EFS (/efs)" />
+                            <ComboBox ItemsSource="{Binding DataContext.EfsChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding Efs}" />
+                        </StackPanel>
+                    </c:Card>
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource EncryptionSection}" />
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource LogSection}" />
+                    <c:Card Title="Relatórios e telemetria" Icon="{StaticResource Icon.Info}">
+                        <StackPanel>
+                            <CheckBox IsChecked="{Binding ListFiles}" Content="Gerar lista dos arquivos migrados (/listfiles)" />
+                            <CheckBox IsChecked="{Binding EstimateSize}" Content="Gerar estimativa de tamanho do store (/p)" />
+                            <CheckBox IsChecked="{Binding ScanApps}" Content="Inventariar aplicativos instalados (/apps)" />
+                            <CheckBox IsChecked="{Binding DisableTelemetry}" Content="Desligar telemetria do USMT (/tel:off)" />
+                        </StackPanel>
+                    </c:Card>
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource AdvancedSection}" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ===================== LoadState ===================== -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding IsLoadTab, Converter={StaticResource BoolToVisibility}}">
+            <Grid DataContext="{Binding Load}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource RulesSection}" />
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource UsersSection}" />
+                    <c:Card Title="Mapear contas (/mu e /md)" Icon="{StaticResource Icon.People}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Padding="8,2" MinHeight="26" Content="Adicionar" Command="{Binding AddUserMappingCommand}" />
+                                <TextBlock Style="{StaticResource Label}" Margin="0,0,0,0" VerticalAlignment="Center" Text="Usuários: DOMINIO\antigo → DOMINIO\novo" />
+                            </DockPanel>
+                            <ContentControl Focusable="False" Margin="0,6,0,0" Content="{Binding MoveUsers}" ContentTemplate="{StaticResource MappingGrid}" />
+                            <DockPanel Margin="0,14,0,0">
+                                <Button DockPanel.Dock="Right" Padding="8,2" MinHeight="26" Content="Adicionar" Command="{Binding AddDomainMappingCommand}" />
+                                <TextBlock Style="{StaticResource Label}" Margin="0,0,0,0" VerticalAlignment="Center" Text="Domínios: ANTIGO → NOVO" />
+                            </DockPanel>
+                            <ContentControl Focusable="False" Margin="0,6,0,0" Content="{Binding MoveDomains}" ContentTemplate="{StaticResource MappingGrid}" />
+                        </StackPanel>
+                    </c:Card>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <c:Card Title="Store" Icon="{StaticResource Icon.HardDrive}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,5" Text="Tipo de store (igual ao usado no ScanState)" />
+                            <ComboBox ItemsSource="{Binding DataContext.StoreTypeChoices, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding Common.StoreType}" />
+                        </StackPanel>
+                    </c:Card>
+                    <c:Card Title="Contas locais" Icon="{StaticResource Icon.User}">
+                        <StackPanel>
+                            <CheckBox IsChecked="{Binding CreateLocalAccounts}" Content="Criar contas locais que não existem no destino (/lac)" />
+                            <StackPanel IsEnabled="{Binding CreateLocalAccounts}">
+                                <TextBlock Style="{StaticResource Label}" Text="Senha das contas criadas (opcional)" />
+                                <PasswordBox c:PasswordBoxAssist.BoundPassword="{Binding LocalAccountPassword}" />
+                                <CheckBox Margin="0,10,0,0" IsChecked="{Binding EnableLocalAccounts}" Content="Habilitar as contas criadas (/lae)" />
+                            </StackPanel>
+                        </StackPanel>
+                    </c:Card>
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource EncryptionSection}" />
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource LogSection}" />
+                    <ContentControl Focusable="False" Content="{Binding Common}" ContentTemplate="{StaticResource AdvancedSection}" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ===================== Prévia e validação ===================== -->
+        <ScrollViewer Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
+            <StackPanel>
+                <c:Card Title="Prévia do comando" Icon="{StaticResource Icon.Code}">
+                    <StackPanel>
+                        <TextBox Style="{StaticResource TextBox.Code}" TextWrapping="Wrap" MinHeight="140" Text="{Binding ScanPreview, Mode=OneWay}"
+                                 Visibility="{Binding IsScanTab, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBox Style="{StaticResource TextBox.Code}" TextWrapping="Wrap" MinHeight="140" Text="{Binding LoadPreview, Mode=OneWay}"
+                                 Visibility="{Binding IsLoadTab, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Text="&lt;SID&gt; representa os usuários escolhidos na hora da execução. Senhas e chaves aparecem mascaradas." />
+                    </StackPanel>
+                </c:Card>
+                <c:Card Title="Validação e recomendações" Icon="{StaticResource Icon.Check}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding Issues.Count, Converter={StaticResource NullToVisibility}, ConverterParameter=Invert}">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="16" Text="{StaticResource Icon.Check}" Foreground="{StaticResource Brush.Success}" />
+                            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="Nenhum problema nem recomendação pendente." />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Issues}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" VerticalAlignment="Top" Margin="0,2,0,0"
+                                                   Text="{Binding Status, Converter={StaticResource StatusToGlyph}}"
+                                                   Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                        <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Text}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </c:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Assistente de preparação da pasta portable. Usa o .NET Framework 4.8, que já vem no Windows 10 (1903+)
+    e no Windows 11, por isso abre mesmo quando o runtime do .NET 10 ainda não está na pasta runtime\.
+    Fica dentro de runtime\ (runtime\UsmtGui.Setup.exe) e trata a pasta acima como a raiz portable.
+    Ele confere runtime\, shared\amd64 e shared\CMTrace.exe, baixa o que faltar das fontes oficiais
+    da Microsoft e depois abre o UsmtGui.exe.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>UsmtGui.Setup</AssemblyName>
+    <RootNamespace>UsmtGui.Setup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Version>1.0.0</Version>
+    <!-- Sem UsmtGui.Setup.exe.config ao lado: o exe roda sozinho no CLR 4 do Windows. -->
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+</Project>

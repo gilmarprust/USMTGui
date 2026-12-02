@@ -1,0 +1,101 @@
+<UserControl x:Class="UsmtGui.Wpf.Views.Pages.CustomXmlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:UsmtGui.Wpf.Controls"
+             xmlns:vm="clr-namespace:UsmtGui.Wpf.ViewModels.Pages"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:CustomXmlViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="430" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <c:Card Title="Arquivos" Icon="{StaticResource Icon.Code}">
+            <c:Card.HeaderActions>
+                <Button Style="{StaticResource Button.Ghost}" ToolTip="Abrir a pasta" Command="{Binding OpenFolderCommand}">
+                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.OpenFolder}" />
+                </Button>
+            </c:Card.HeaderActions>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="12" Text="{Binding XmlDirectory}" TextTrimming="CharacterEllipsis" />
+                    <CheckBox Margin="0,6,0,0" IsChecked="{Binding ShowStandard}" Content="Mostrar também os XMLs padrão do ADK" />
+                </StackPanel>
+                <ListBox Margin="-16,0" ItemsSource="{Binding Files}" SelectedItem="{Binding Selected}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="6,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="15" VerticalAlignment="Top" Margin="0,2,0,0"
+                                           Text="{Binding Status, Converter={StaticResource StatusToGlyph}}"
+                                           Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding File.Name}" />
+                                    <TextBlock FontSize="12" Opacity="0.75" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                    <Border HorizontalAlignment="Right" Style="{StaticResource Badge.Xml}" Tag="{Binding KindText}">
+                                        <TextBlock Text="{Binding KindText}" />
+                                    </Border>
+                                    <TextBlock FontSize="11" HorizontalAlignment="Right" Text="no preset ativo" Foreground="{StaticResource Brush.Info}"
+                                               Visibility="{Binding InActivePreset, Converter={StaticResource BoolToVisibility}}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </c:Card>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <c:Card Title="Verificação" Icon="{StaticResource Icon.Check}">
+                <c:Card.HeaderActions>
+                    <Button Content="Abrir no Bloco de Notas" Padding="10,3" MinHeight="26" Command="{Binding OpenFileCommand}" />
+                </c:Card.HeaderActions>
+                <StackPanel>
+                    <TextBlock Margin="0,0,0,6">
+                        <Run FontWeight="SemiBold" Text="{Binding Selected.File.Name, Mode=OneWay}" />
+                        <Run Foreground="{StaticResource Brush.TextMuted}" Text="{Binding Selected.File.SizeBytes, Mode=OneWay, Converter={StaticResource Bytes}}" />
+                        <Run Foreground="{StaticResource Brush.TextMuted}" Text="{Binding Selected.File.LastModified, Mode=OneWay, StringFormat='· alterado em {0:dd/MM/yyyy HH:mm}'}" />
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Selected.Details}" MaxHeight="180">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter /></ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" VerticalAlignment="Top" Margin="0,2,0,0"
+                                               Text="{Binding Status, Converter={StaticResource StatusToGlyph}}"
+                                               Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding Text}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,8,0,0"
+                               Text="Verificação estrutural (sintaxe, urlid, context, padrões). Não substitui um teste real com o ScanState." />
+                </StackPanel>
+            </c:Card>
+            <c:Card Grid.Row="1" Title="Conteúdo" Icon="{StaticResource Icon.Page}">
+                <TextBox Style="{StaticResource TextBox.Code}" Text="{Binding Content, Mode=OneWay}" />
+            </c:Card>
+        </Grid>
+    </Grid>
+</UserControl>

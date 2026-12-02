@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>UsmtGui.App</AssemblyName>
+    <RootNamespace>UsmtGui.Wpf</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\UsmtGui.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!--
+    Executável portable pequeno: o runtime do .NET NÃO vai dentro do exe. Este exe fica em runtime\UsmtGui.App.exe,
+    junto do runtime (runtime\host\fxr e runtime\shared\Microsoft.*.App, layout do zip de binários do Windows
+    Desktop Runtime); se não achar, usa um .NET 10 instalado na máquina. Quem o técnico abre é o UsmtGui.exe da raiz
+    (UsmtGui.Launcher, .NET Framework 4.8), que confere o runtime antes e, se faltar, abre o assistente.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
+    <AppHostRelativeDotNet>.</AppHostRelativeDotNet>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\UsmtGui.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UsmtGui.Application\UsmtGui.Application.csproj" />
+    <ProjectReference Include="..\UsmtGui.Infrastructure\UsmtGui.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

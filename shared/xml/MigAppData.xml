@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<migration urlid="http://www.microsoft.com/migration/1.0/migxmlext/MigAppData">
+	<component type="Documents" context="User">
+        <displayName>Mig App Data</displayName>
+        <role role="Data">
+            <rules>
+				<excludeAttributes attributes="Security">
+					<objectSet>
+						<pattern type="File">* [*]</pattern>
+					</objectSet>
+				</excludeAttributes>
+                <include filter="MigXmlHelper.NeverRestore()">
+                    <objectSet>
+                        <pattern type="File">%CSIDL_LOCAL_APPDATA%\* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\* [*]</pattern>
+                    </objectSet>
+                </include>
+				<exclude>
+					<objectSet>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Packages\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Microsoft* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\*cache* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\Google\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\0install.net\* [*]</pattern>
+						<pattern type="File">%CSIDL_LOCAL_APPDATA%\WebEx\* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\Microsoft* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\*cache* [*]</pattern>
+						<pattern type="File">%CSIDL_APPDATA%\Zoom\* [*]</pattern>
+					</objectSet>
+				</exclude>
+            </rules>
+        </role>
+    </component>
+</migration>

@@ -1,0 +1,126 @@
+<UserControl x:Class="UsmtGui.Wpf.Views.Pages.ConfigXmlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="clr-namespace:UsmtGui.Wpf.Controls"
+             xmlns:vm="clr-namespace:UsmtGui.Wpf.ViewModels.Pages"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ConfigXmlViewModel}">
+    <UserControl.Resources>
+        <!-- Árvore de componentes com caixa de seleção (migrate="yes|no"). -->
+        <Style x:Key="ComponentItem" TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <StackPanel>
+                            <Grid x:Name="Row" Background="Transparent">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="Expander" Style="{StaticResource NavExpander}" Width="20"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <ContentPresenter Grid.Column="1" ContentSource="Header" />
+                            </Grid>
+                            <ItemsPresenter x:Name="ItemsHost" Margin="20,0,0,0" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="False">
+                                <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                            </Trigger>
+                            <Trigger Property="IsExpanded" Value="False">
+                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                            <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{StaticResource Brush.Hover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="400" />
+        </Grid.ColumnDefinitions>
+
+        <c:Card Title="Componentes" Icon="{StaticResource Icon.Page}">
+            <c:Card.HeaderActions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Padding="10,3" MinHeight="26" Margin="0,0,6,0" Content="Marcar todos" Command="{Binding SetAllCommand}" CommandParameter="true" />
+                    <Button Padding="10,3" MinHeight="26" Margin="0,0,6,0" Content="Desmarcar todos" Command="{Binding SetAllCommand}" CommandParameter="false" />
+                    <Button Style="{StaticResource Button.Ghost}" ToolTip="Abrir o arquivo" Command="{Binding OpenFileCommand}">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="14" Text="{StaticResource Icon.Open}" />
+                    </Button>
+                </StackPanel>
+            </c:Card.HeaderActions>
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Accent}" Command="{Binding SaveCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Save}" />
+                            <TextBlock Margin="6,0,0,0" Text="Salvar" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Brush.TextMuted}" Text="Arquivo" />
+                    <ComboBox Margin="10,0,12,0" Width="260" HorizontalAlignment="Left" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" />
+                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Brush.TextMuted}"
+                               Text="{Binding ComponentCount, StringFormat='{}{0} componentes'}" />
+                </DockPanel>
+                <ScrollViewer x:Name="Outer" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Sections}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Style="{StaticResource Text.Section}" Margin="0,4,0,4" Text="{Binding Title}" />
+                                    <TreeView Style="{StaticResource NavTree}" ItemsSource="{Binding Components}" ItemContainerStyle="{StaticResource ComponentItem}"
+                                              ScrollViewer.VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="OnTreeMouseWheel">
+                                        <TreeView.ItemTemplate>
+                                            <HierarchicalDataTemplate DataType="{x:Type vm:ConfigComponentViewModel}" ItemsSource="{Binding Children}">
+                                                <CheckBox Margin="0,3" IsChecked="{Binding Migrate}" Content="{Binding Name}" />
+                                            </HierarchicalDataTemplate>
+                                        </TreeView.ItemTemplate>
+                                    </TreeView>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </c:Card>
+
+        <StackPanel Grid.Column="1" Margin="0,0,14,0">
+            <c:Card Title="Gerar novo (/genconfig)" Icon="{StaticResource Icon.Add}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Muted}" FontSize="12"
+                               Text="Executa scanstate /genconfig com os XMLs do preset ativo e grava o arquivo na pasta de XMLs." />
+                    <TextBlock Foreground="{StaticResource Brush.TextMuted}" Margin="0,10,0,5" Text="Nome do arquivo" />
+                    <TextBox Text="{Binding NewFileName, UpdateSourceTrigger=PropertyChanged}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource Button.Accent}" Command="{Binding GenerateCommand}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Play}" />
+                                <TextBlock Margin="6,0,0,0" Text="Gerar" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Cancelar" Command="{Binding CancelGenerateCommand}" />
+                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0" Foreground="{StaticResource Brush.Error}" FontSize="12" Text="Binários do USMT não encontrados."
+                               Visibility="{Binding CanRunUsmt, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                    <ProgressBar Margin="0,10,0,0" Height="4" IsIndeterminate="True"
+                                 Visibility="{Binding IsGenerating, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </c:Card>
+            <c:Card Title="Saída" Icon="{StaticResource Icon.Report}">
+                <ListBox Height="240" ItemsSource="{Binding GenerateLog}" ItemContainerStyle="{StaticResource ListBoxItem.Plain}"
+                         FontFamily="{StaticResource Font.Mono}" FontSize="11.5" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+            </c:Card>
+        </StackPanel>
+    </Grid>
+</UserControl>
