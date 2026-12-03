@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Threading;
@@ -11,11 +12,17 @@ namespace UsmtGui.Setup.UI;
 /// <summary>Janela do assistente: mostra o que falta na pasta portable e baixa/copia cada item para o lugar certo.</summary>
 internal sealed class SetupForm : Form, ISetupReporter
 {
+    /// <summary>Altura mínima do log (em pixels a 96 DPI). O resto da janela é medido pelo conteúdo.</summary>
+    private const int LogMinHeight = 70;
+    /// <summary>Largura mínima da área útil (em pixels a 96 DPI): cabe os botões dos cards e um texto de status legível.</summary>
+    private const int MinClientWidth = 800;
+    private const int DefaultClientWidth = 880;
+
     private readonly SetupContext _context;
 
-    private readonly Label _runtimeStatus = StatusLabel();
-    private readonly Label _usmtStatus = StatusLabel();
-    private readonly Label _cmTraceStatus = StatusLabel();
+    private readonly Label _runtimeStatus = WrapLabel();
+    private readonly Label _usmtStatus = WrapLabel();
+    private readonly Label _cmTraceStatus = WrapLabel();
 
     private readonly Button _runtimeDownload = Theme.MakeButton("Baixar");
     private readonly Button _usmtDownload = Theme.MakeButton("Baixar do ADK");
@@ -31,8 +38,9 @@ internal sealed class SetupForm : Form, ISetupReporter
         Margin = new Padding(0, 6, 0, 0),
     };
 
-    private readonly ProgressBar _progress = new() { Dock = DockStyle.Fill, Height = 8, Style = ProgressBarStyle.Continuous };
-    private readonly Label _progressText = new() { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, 4, 0, 0) };
+    private readonly Label _intro = WrapLabel();
+    private readonly ProgressBar _progress = new() { Dock = DockStyle.Fill, Height = 8, Style = ProgressBarStyle.Continuous, Margin = new Padding(0, 0, 0, 0) };
+    private readonly Label _progressText = WrapLabel();
     private readonly TextBox _log = new()
     {
         Multiline = true,
@@ -43,28 +51,47 @@ internal sealed class SetupForm : Form, ISetupReporter
         ForeColor = Theme.Text,
         BorderStyle = BorderStyle.FixedSingle,
         Font = Theme.Mono,
+        Margin = new Padding(0, 8, 0, 0),
     };
 
     private readonly Button _all = Theme.MakeButton("Baixar tudo que falta", primary: true);
     private readonly Button _open = Theme.MakeButton("Abrir USMT Gui");
     private readonly Button _close = Theme.MakeButton("Fechar");
 
+    private readonly TableLayoutPanel _root = new()
+    {
+        Dock = DockStyle.Fill,
+        ColumnCount = 1,
+        Padding = new Padding(20, 16, 20, 16),
+        BackColor = Theme.Background,
+    };
+
+    /// <summary>Labels que quebram linha: cada um com a função que diz a largura disponível para ele.</summary>
+    private readonly List<KeyValuePair<Label, Func<int>>> _wrapping = new();
+
     private CancellationTokenSource? _cts;
+    private bool _fitPending;
 
     public SetupForm(SetupContext context)
     {
         _context = context;
 
+        SuspendLayout();
         Text = "USMT Gui - Preparar a pasta";
         StartPosition = FormStartPosition.CenterScreen;
+        // Tamanhos escritos para 96 DPI; o WinForms escala tudo (tamanho, margens, paddings) para o DPI do Windows.
+        AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(860, 640);
-        MinimumSize = new Size(720, 560);
+        ClientSize = new Size(DefaultClientWidth, 720);
+        AutoScroll = true;
         BackColor = Theme.Background;
         ForeColor = Theme.Text;
         Font = Theme.Body;
 
         BuildLayout();
+        ResumeLayout(false);
+        PerformLayout();
+
         WireEvents();
         RefreshStatus();
         Log($"Pasta: {_context.BaseDirectory}");
@@ -75,25 +102,16 @@ internal sealed class SetupForm : Form, ISetupReporter
 
     private void BuildLayout()
     {
-        var root = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            Padding = new Padding(20, 16, 20, 16),
-            BackColor = Theme.Background,
-        };
+        var root = _root;
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
         root.Controls.Add(new Label { Text = "Preparar a pasta do USMT Gui", Font = Theme.Title, AutoSize = true, Margin = new Padding(0, 0, 0, 2) });
-        root.Controls.Add(new Label
-        {
-            Text = "O USMT Gui precisa do .NET Desktop Runtime na pasta runtime\\ e dos binários do USMT (Windows ADK) em shared\\. " +
-                   "Os arquivos vêm das fontes oficiais da Microsoft e têm a assinatura ou o hash conferidos antes de serem usados.",
-            AutoSize = true,
-            MaximumSize = new Size(800, 0),
-            ForeColor = Theme.Muted,
-            Margin = new Padding(0, 0, 0, 12),
-        });
+        _intro.Text = "O USMT Gui precisa do .NET Desktop Runtime na pasta runtime\\ e dos binários do USMT (Windows ADK) em shared\\. " +
+                      "Os arquivos vêm das fontes oficiais da Microsoft e têm a assinatura ou o hash conferidos antes de serem usados.";
+        _intro.ForeColor = Theme.Muted;
+        _intro.Margin = new Padding(0, 0, 0, 12);
+        root.Controls.Add(_intro);
+        _wrapping.Add(new KeyValuePair<Label, Func<int>>(_intro, RootContentWidth));
 
         root.Controls.Add(Card($".NET {_context.Settings.DotnetVersion} Desktop Runtime (binários x64, sem instalador)", "runtime\\", _runtimeStatus, null, _runtimeDownload));
         root.Controls.Add(Card("User State Migration Tool (Windows ADK)", $"shared\\{_context.Architecture}\\", _usmtStatus, _removeAdk, _usmtDownload, _usmtFolder));
@@ -106,7 +124,7 @@ internal sealed class SetupForm : Form, ISetupReporter
             LinkColor = Theme.AccentHover,
             ActiveLinkColor = Theme.Text,
             ForeColor = Theme.Muted,
-            Margin = new Padding(0, 6, 0, 10),
+            Margin = new Padding(0, 4, 0, 10),
         };
         AddLink(links, "Windows ADK", _context.Settings.AdkPageUrl);
         AddLink(links, "Binários do .NET Desktop Runtime", _context.Settings.DotnetPageUrl);
@@ -115,7 +133,10 @@ internal sealed class SetupForm : Form, ISetupReporter
         root.Controls.Add(links);
 
         root.Controls.Add(_progress);
+        _progressText.ForeColor = Theme.Muted;
+        _progressText.Margin = new Padding(0, 4, 0, 0);
         root.Controls.Add(_progressText);
+        _wrapping.Add(new KeyValuePair<Label, Func<int>>(_progressText, RootContentWidth));
 
         root.Controls.Add(_log);
 
@@ -136,15 +157,21 @@ internal sealed class SetupForm : Form, ISetupReporter
             root.RowStyles.Add(root.Controls[i] == _log ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
         root.RowCount = root.Controls.Count;
 
+        root.SizeChanged += (_, _) => ScheduleFit();
         Controls.Add(root);
     }
 
-    private static Panel Card(string title, string path, Label status, Control? extra, params Button[] buttons)
+    /// <summary>
+    /// Card de um componente. O título e o checkbox ocupam a largura toda; caminho e status ficam à esquerda
+    /// e quebram linha na largura que sobra depois dos botões, então nada é cortado nem passa por baixo deles.
+    /// </summary>
+    private Panel Card(string title, string path, Label status, Control? extra, params Button[] buttons)
     {
         var card = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             ColumnCount = 2,
             BackColor = Theme.Surface,
             Padding = new Padding(14, 10, 14, 10),
@@ -158,21 +185,123 @@ internal sealed class SetupForm : Form, ISetupReporter
             e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
         };
 
-        var left = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Dock = DockStyle.Fill, Margin = Padding.Empty };
-        left.Controls.Add(new Label { Text = $"{title}   ", Font = Theme.Bold, AutoSize = true, Margin = Padding.Empty });
-        left.Controls.Add(new Label { Text = path, ForeColor = Theme.Muted, AutoSize = true, Margin = new Padding(0, 0, 0, 4) });
-        left.Controls.Add(status);
-        if (extra != null) left.Controls.Add(extra);
+        var titleLabel = WrapLabel();
+        titleLabel.Text = title;
+        titleLabel.Font = Theme.Bold;
+        titleLabel.Margin = new Padding(0, 0, 0, 2);
 
-        var right = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Anchor = AnchorStyles.Right, Margin = Padding.Empty };
+        var pathLabel = WrapLabel();
+        pathLabel.Text = path;
+        pathLabel.ForeColor = Theme.Muted;
+        pathLabel.Margin = new Padding(0, 0, 0, 4);
+
+        var right = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = false,
+            Anchor = AnchorStyles.Right,
+            Margin = new Padding(12, 0, 0, 0),
+        };
         right.Controls.AddRange(buttons);
 
-        card.Controls.Add(left, 0, 0);
-        card.Controls.Add(right, 1, 0);
+        card.Controls.Add(titleLabel, 0, 0);
+        card.SetColumnSpan(titleLabel, 2);
+        card.Controls.Add(pathLabel, 0, 1);
+        card.Controls.Add(status, 0, 2);
+        card.Controls.Add(right, 1, 1);
+        card.SetRowSpan(right, 2);
+        var rows = 3;
+        if (extra != null)
+        {
+            card.Controls.Add(extra, 0, 3);
+            card.SetColumnSpan(extra, 2);
+            rows++;
+        }
+
+        card.RowCount = rows;
+        for (var i = 0; i < rows; i++) card.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        int Full() => RootContentWidth() - card.Padding.Horizontal;
+        int Left() => Full() - right.GetPreferredSize(Size.Empty).Width - right.Margin.Horizontal;
+        _wrapping.Add(new KeyValuePair<Label, Func<int>>(titleLabel, Full));
+        _wrapping.Add(new KeyValuePair<Label, Func<int>>(pathLabel, Left));
+        _wrapping.Add(new KeyValuePair<Label, Func<int>>(status, Left));
         return card;
     }
 
-    private static Label StatusLabel() => new() { AutoSize = true, MaximumSize = new Size(520, 0), Margin = Padding.Empty };
+    private static Label WrapLabel() => new() { AutoSize = true, Margin = Padding.Empty };
+
+    private int RootContentWidth() => _root.ClientSize.Width - _root.Padding.Horizontal;
+
+    /// <summary>Limita a largura dos labels que quebram linha à largura disponível agora.</summary>
+    private void UpdateWrapWidths()
+    {
+        var floor = LogicalToDeviceUnits(120);
+        foreach (var item in _wrapping)
+        {
+            var width = Math.Max(floor, item.Value());
+            if (item.Key.MaximumSize.Width != width)
+                item.Key.MaximumSize = new Size(width, 0);
+        }
+    }
+
+    /// <summary>Altura que a área útil precisa para mostrar tudo sem sobreposição, com o log na altura mínima.</summary>
+    private int NeededClientHeight()
+    {
+        _root.PerformLayout();
+        var heights = _root.GetRowHeights();
+        var logRow = _root.GetRow(_log);
+        var total = _root.Padding.Vertical;
+        for (var i = 0; i < heights.Length; i++)
+            total += i == logRow ? LogicalToDeviceUnits(LogMinHeight) + _log.Margin.Vertical : heights[i];
+        return total;
+    }
+
+    private void ScheduleFit()
+    {
+        if (_fitPending || !IsHandleCreated) return;
+        _fitPending = true;
+        BeginInvoke(new Action(() =>
+        {
+            _fitPending = false;
+            if (IsDisposed) return;
+            UpdateWrapWidths();
+            // Se a tela for menor que o conteúdo, a janela ganha barra de rolagem em vez de sobrepor os controles.
+            var needed = NeededClientHeight();
+            if (AutoScrollMinSize.Height != needed)
+                AutoScrollMinSize = new Size(0, needed);
+        }));
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        FitToContent();
+    }
+
+    /// <summary>
+    /// Ajusta o tamanho inicial e o mínimo ao conteúdo medido (já no DPI atual), dentro da área útil da tela,
+    /// e centraliza de novo. Assim tudo cabe em 100%, 125% ou 150% de escala.
+    /// </summary>
+    private void FitToContent()
+    {
+        var area = Screen.FromControl(this).WorkingArea;
+        var frame = Size - ClientSize;
+        var minWidth = Math.Min(LogicalToDeviceUnits(MinClientWidth), area.Width - frame.Width);
+        var width = Math.Min(Math.Max(ClientSize.Width, minWidth), area.Width - frame.Width);
+        if (ClientSize.Width != width) ClientSize = new Size(width, ClientSize.Height);
+
+        UpdateWrapWidths();
+        var needed = NeededClientHeight();
+        var height = Math.Min(Math.Max(ClientSize.Height, needed + LogicalToDeviceUnits(60)), area.Height - frame.Height);
+
+        MinimumSize = new Size(minWidth + frame.Width, Math.Min(needed, area.Height - frame.Height) + frame.Height);
+        ClientSize = new Size(width, height);
+        AutoScrollMinSize = new Size(0, needed);
+        Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
+        ScheduleFit();
+    }
 
     private static void AddLink(LinkLabel label, string text, string target)
     {
@@ -363,6 +492,8 @@ internal sealed class SetupForm : Form, ISetupReporter
 
         if (!_context.MainExeFound)
             _progressText.Text = $"{SetupContext.MainExeName} não encontrado em runtime\\. Copie o UsmtGui.App.exe da versão (Releases) para {_context.MainExe}.";
+
+        ScheduleFit();
     }
 
     private static void Show(Label label, ComponentStatus status)
@@ -403,6 +534,7 @@ internal sealed class SetupForm : Form, ISetupReporter
         }
 
         _progressText.Text = text;
+        ScheduleFit();
     });
 
     private void OnUi(Action action)
