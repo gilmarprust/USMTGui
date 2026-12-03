@@ -37,8 +37,10 @@ public sealed partial class LogsViewModel(IWorkspaceCatalog catalog, IUsmtEnviro
 
     public string LogsDirectory => environment.Paths.LogsDirectory;
 
-    /// <summary>CMTrace.exe na pasta Logs (já existe no HD do técnico).</summary>
+    /// <summary>CMTrace.exe encontrado (shared, Logs ou raiz); sem ele, o log abre no Notepad.</summary>
     public bool HasCmTrace => CmTracePath is not null;
+
+    public string OpenLogText => HasCmTrace ? "Abrir no CMTrace" : "Abrir no Notepad";
 
     private string? CmTracePath => CmTraceLocator.Find(environment.Paths);
 
@@ -50,6 +52,7 @@ public sealed partial class LogsViewModel(IWorkspaceCatalog catalog, IUsmtEnviro
         _all = await catalog.GetLogsAsync();
         ApplyFilter();
         OnPropertyChanged(nameof(HasCmTrace));
+        OnPropertyChanged(nameof(OpenLogText));
     }, "Lendo logs...");
 
     partial void OnFilterChanged(string value) => ApplyFilter();
@@ -112,6 +115,8 @@ public sealed partial class LogsViewModel(IWorkspaceCatalog catalog, IUsmtEnviro
         if (Selected is null) return;
         if (CmTracePath is { } cmTrace) shell.OpenWith(cmTrace, Selected.FullPath);
         else shell.OpenWith("notepad.exe", Selected.FullPath);
+        OnPropertyChanged(nameof(HasCmTrace));
+        OnPropertyChanged(nameof(OpenLogText));
     }
 
     [RelayCommand]

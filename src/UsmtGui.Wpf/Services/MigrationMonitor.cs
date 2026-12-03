@@ -34,6 +34,7 @@ public sealed partial class MigrationMonitor : ObservableObject
         _time = time;
         LogView = CollectionViewSource.GetDefaultView(LogLines);
         LogView.Filter = o => !OnlyProblems || o is LogLine { Level: not LogLevel.Info };
+        RefreshCmTrace();
     }
 
     /// <summary>Log do USMT em tempo real (o mesmo arquivo do /l, lido conforme é escrito).</summary>
@@ -63,6 +64,22 @@ public sealed partial class MigrationMonitor : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OpenLogCommand))]
     private string? _currentLogFile;
+
+    /// <summary>CMTrace.exe encontrado (shared, Logs ou raiz); sem ele, o log abre no Notepad.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OpenLogText), nameof(OpenLogToolTip))]
+    private bool _hasCmTrace;
+
+    public string OpenLogText => HasCmTrace ? "Abrir no CMTrace" : "Abrir no Notepad";
+
+    public string OpenLogToolTip => HasCmTrace
+        ? "Abre o log desta execução no CMTrace.exe"
+        : "CMTrace.exe não encontrado: abre o log desta execução no Notepad";
+
+    /// <summary>Procura o CMTrace.exe de novo (pode ter sido copiado com o app aberto).</summary>
+    public void RefreshCmTrace() => HasCmTrace = CmTraceLocator.Find(_environment.Paths) is not null;
+
+    partial void OnCurrentLogFileChanged(string? value) => RefreshCmTrace();
 
     [ObservableProperty]
     private int _warningCount;
@@ -145,13 +162,14 @@ public sealed partial class MigrationMonitor : ObservableObject
         IsRunning = false;
     }
 
-    /// <summary>Abre o log no CMTrace.exe (pasta shared, Logs ou raiz); sem ele, no programa padrão.</summary>
+    /// <summary>Abre o log no CMTrace.exe (pasta shared, Logs ou raiz); sem ele, no Notepad.</summary>
     [RelayCommand(CanExecute = nameof(HasLog))]
     private void OpenLog()
     {
         if (CurrentLogFile is not { } log) return;
         if (CmTraceLocator.Find(_environment.Paths) is { } cmTrace) _shell.OpenWith(cmTrace, log);
-        else _shell.OpenFile(log);
+        else _shell.OpenWith("notepad.exe", log);
+        RefreshCmTrace();
     }
 
     private bool HasLog() => CurrentLogFile is not null;

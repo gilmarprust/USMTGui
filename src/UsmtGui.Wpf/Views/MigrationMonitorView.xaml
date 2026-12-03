@@ -8,7 +8,7 @@
     <!-- Rodapé global: progresso e log da execução em andamento (ScanState/LoadState). -->
     <Border Background="{StaticResource Brush.Card}" BorderBrush="#2A2A2A" BorderThickness="0,1,0,0" Padding="14,8,14,10">
         <DockPanel>
-            <!-- Linha 1: título, fase, barra, %, tempo, filtros e CMTrace. -->
+            <!-- Linha 1: título, fase, barra, %, tempo, filtros e CMTrace/Notepad. -->
             <Grid DockPanel.Dock="Top">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -39,8 +39,8 @@
                         <Run Foreground="{StaticResource Brush.Warning}" Text="{Binding WarningCount, Mode=OneWay}" /><Run Foreground="{StaticResource Brush.TextMuted}" Text=" avisos · " /><Run Foreground="{StaticResource Brush.Error}" Text="{Binding ErrorCount, Mode=OneWay}" /><Run Foreground="{StaticResource Brush.TextMuted}" Text=" erros" />
                     </TextBlock>
                 </StackPanel>
-                <Button Grid.Column="5" Padding="10,3" MinHeight="26" Content="Abrir no CMTrace" Command="{Binding OpenLogCommand}"
-                        ToolTip="Abre o log desta execução no CMTrace.exe" />
+                <Button Grid.Column="5" Padding="10,3" MinHeight="26" Content="{Binding OpenLogText}" Command="{Binding OpenLogCommand}"
+                        ToolTip="{Binding OpenLogToolTip}" />
             </Grid>
 
             <!-- Linha 2 (só com resultado): uma linha, texto completo na dica. -->

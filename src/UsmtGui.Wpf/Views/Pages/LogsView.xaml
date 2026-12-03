@@ -57,7 +57,7 @@
                     <Button Padding="10,3" MinHeight="26" Command="{Binding OpenInCmTraceCommand}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Text="{StaticResource Icon.Open}" />
-                            <TextBlock Margin="6,0,0,0" Text="Abrir no CMTrace" />
+                            <TextBlock Margin="6,0,0,0" Text="{Binding OpenLogText}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
